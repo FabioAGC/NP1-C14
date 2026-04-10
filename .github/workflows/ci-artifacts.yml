@@ -24,7 +24,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm install
         working-directory: Front
 
       - name: Run frontend tests
@@ -42,7 +42,7 @@ jobs:
         working-directory: Front
 
       - name: Install backend dependencies
-        run: npm ci
+        run: npm install
         working-directory: Back
 
       - name: Run backend checks
@@ -75,7 +75,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm install
         working-directory: Front
 
       - name: Build frontend
