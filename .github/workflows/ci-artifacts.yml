@@ -37,6 +37,14 @@ jobs:
           CI=true npm test -- --watchAll=false --coverage > ../reports/frontend-tests.log
         working-directory: Front
 
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: Front
+
+      - name: Run frontend E2E tests
+        run: npm run test:e2e -- --reporter=list 2>&1 | tee ../reports/frontend-e2e.log
+        working-directory: Front
+
       - name: Install backend dependencies
         run: npm ci
         working-directory: Back
@@ -52,8 +60,10 @@ jobs:
           name: test-reports
           path: |
             reports/frontend-tests.log
+            reports/frontend-e2e.log
             reports/backend-check.log
             Front/coverage
+            Front/test-results
 
   build:
     name: Build / Package

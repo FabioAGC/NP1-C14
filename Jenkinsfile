@@ -35,6 +35,22 @@ pipeline {
           }
         }
 
+        stage('Frontend E2E Tests') {
+          steps {
+            sh 'mkdir -p "$REPORT_DIR" "$ARTIFACT_DIR"'
+            dir('Front') {
+              sh 'npm ci'
+              sh 'npx playwright install --with-deps chromium'
+              sh 'npm run test:e2e -- --reporter=list 2>&1 | tee ../reports/frontend-e2e.log'
+            }
+          }
+          post {
+            always {
+              archiveArtifacts artifacts: 'reports/frontend-e2e.log,Front/test-results/**', fingerprint: true, allowEmptyArchive: true
+            }
+          }
+        }
+
         stage('Backend Checks') {
           steps {
             sh 'mkdir -p "$REPORT_DIR"'
