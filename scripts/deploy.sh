@@ -13,6 +13,15 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
+echo "[deploy] building frontend if not already built..."
+if [ ! -d "$APP_ROOT/Front/build" ]; then
+  echo "[deploy] frontend build not found, building now..."
+  cd "$APP_ROOT/Front"
+  npm install
+  npm run build
+  cd "$APP_ROOT"
+fi
+
 echo "[deploy] copying build artifact..."
 rm -rf "$DEPLOY_DIR/Front-build" "$DEPLOY_DIR/Back"
 cp -R "$APP_ROOT/Front/build" "$DEPLOY_DIR/Front-build"
