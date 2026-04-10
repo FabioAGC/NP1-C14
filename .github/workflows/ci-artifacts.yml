@@ -22,10 +22,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: |
-            Front/package-lock.json
-            Back/package-lock.json
 
       - name: Install frontend dependencies
         run: npm ci
@@ -77,8 +73,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: Front/package-lock.json
 
       - name: Install frontend dependencies
         run: npm ci
