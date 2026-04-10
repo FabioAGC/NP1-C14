@@ -103,7 +103,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Send notification
-        if: ${{ secrets.SMTP_HOST != '' }}
+        continue-on-error: true
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
