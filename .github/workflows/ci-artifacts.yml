@@ -1,0 +1,131 @@
+name: CI Artifacts
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            Front/package-lock.json
+            Back/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: Front
+
+      - name: Run frontend tests
+        run: |
+          mkdir -p ../reports
+          CI=true npm test -- --watchAll=false --coverage > ../reports/frontend-tests.log
+        working-directory: Front
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: Back
+
+      - name: Run backend checks
+        run: |
+          node --check server.js > ../reports/backend-check.log
+        working-directory: Back
+
+      - name: Upload test reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            reports/frontend-tests.log
+            reports/backend-check.log
+            Front/coverage
+
+  build:
+    name: Build / Package
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: Front/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: Front
+
+      - name: Build frontend
+        run: npm run build
+        working-directory: Front
+
+      - name: Create release package
+        run: |
+          mkdir -p artifacts
+          tar -czf artifacts/oracclum-release.tar.gz Front/build Back
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-package
+          path: artifacts/oracclum-release.tar.gz
+
+  notify:
+    name: Notify
+    runs-on: ubuntu-latest
+    needs: [tests, build]
+    if: always()
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Send notification
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: |
+          STATUS="SUCCESS"
+          if [ "${{ needs.tests.result }}" != "success" ] || [ "${{ needs.build.result }}" != "success" ]; then
+            STATUS="FAILURE"
+          fi
+          python3 scripts/notify.py --status "$STATUS" --job-name "github-actions-oracclum" --build-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: [tests, build]
+    if: ${{ needs.tests.result == 'success' && needs.build.result == 'success' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install deployment tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rsync openssh-client
+
+      - name: Deploy
+        run: bash scripts/deploy.sh
