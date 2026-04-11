@@ -94,6 +94,11 @@ pipeline {
       steps {
         sh 'bash scripts/deploy.sh'
       }
+      post {
+        success {
+          echo 'Deploy concluído. Aplicação rodando em http://localhost'
+        }
+      }
     }
 
     stage('Notify') {
