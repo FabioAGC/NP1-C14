@@ -19,13 +19,44 @@ O projeto possui um tema visual inspirado na franquia The Legend of Zelda e ofer
 
 ## Pré-requisitos
 
+### Com Docker (recomendado)
+- Docker
+- Docker Compose
+
+### Sem Docker
 - Node.js (versão 20.0.0 ou superior)
 - npm (normalmente instalado com o Node.js)
 - MongoDB (necessário para armazenamento das perguntas)
 
 ## Como executar o projeto
 
-### Backend (servidor MongoDB e API)
+### Com Docker (recomendado)
+
+Na raiz do projeto, execute:
+
+```bash
+docker-compose up --build
+```
+
+Isso sobe três containers:
+- **mongodb** — banco de dados na porta `27017`
+- **backend** — API Node.js na porta `5000`
+- **frontend** — React servido via nginx na porta `80`
+
+Acesse a aplicação em: http://localhost
+
+> O nginx do frontend faz proxy automático das chamadas `/api` para o container backend usando a rede interna do Docker.
+
+Para parar:
+```bash
+docker-compose down
+```
+
+---
+
+### Sem Docker
+
+#### Backend (servidor MongoDB e API)
 
 1. Navegue até a pasta do backend:
    ```
@@ -43,7 +74,7 @@ O projeto possui um tema visual inspirado na franquia The Legend of Zelda e ofer
    ```
    O servidor backend estará rodando na porta 5000: http://localhost:5000
 
-### Frontend (aplicação React)
+#### Frontend (aplicação React)
 
 1. Em outra janela do terminal, navegue até a pasta do frontend:
    ```

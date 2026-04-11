@@ -1,16 +1,20 @@
-FROM node:18-alpine
+# Build
+FROM node:18-alpine AS build
 
 WORKDIR /app
 
 COPY package*.json ./
-
 RUN npm install
 
 COPY . .
+RUN npm run build
 
-EXPOSE 3000
+# Serve
+FROM nginx:alpine
 
-# Set environment variable to prevent closing immediately in some environments
-ENV CI=true
+COPY --from=build /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-CMD ["npm", "start"]
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
