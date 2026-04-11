@@ -47,9 +47,13 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`Servidor rodando na porta ${PORT}`);
-    console.log(`Banco de dados: oracclum`);
-    console.log(`URL do MongoDB: mongodb://127.0.0.1:27017/oracclum`);
-    console.log(`Ambiente: ${process.env.NODE_ENV || 'development'}`);
-}); 
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Servidor rodando na porta ${PORT}`);
+        console.log(`Banco de dados: oracclum`);
+        console.log(`URL do MongoDB: mongodb://127.0.0.1:27017/oracclum`);
+        console.log(`Ambiente: ${process.env.NODE_ENV || 'development'}`);
+    });
+}
+
+module.exports = app;
