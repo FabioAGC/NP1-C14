@@ -37,9 +37,12 @@ app.use('/api/questions', require('./routes/questions'));
 
 // Tratamento de erros
 app.use((err, req, res, next) => {
+    if (err.type === 'entity.too.large') {
+        return res.status(413).json({ success: false, error: 'Payload muito grande' });
+    }
     console.error('Erro:', err);
-    res.status(500).json({ 
-        success: false, 
+    res.status(500).json({
+        success: false,
         message: 'Erro interno do servidor',
         error: isDevelopment ? err.message : undefined
     });
