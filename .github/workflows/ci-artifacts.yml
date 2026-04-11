@@ -45,9 +45,12 @@ jobs:
         run: npm install
         working-directory: Back
 
-      - name: Run backend checks
-        run: |
-          node --check server.js > ../reports/backend-check.log
+      - name: Run backend syntax check
+        run: node --check server.js > ../reports/backend-check.log
+        working-directory: Back
+
+      - name: Run backend negative flow tests
+        run: npm test -- --coverage > ../reports/backend-negative-tests.log
         working-directory: Back
 
       - name: Upload test reports
@@ -58,8 +61,10 @@ jobs:
             reports/frontend-tests.log
             reports/frontend-e2e.log
             reports/backend-check.log
+            reports/backend-negative-tests.log
             Front/coverage
             Front/test-results
+            Back/coverage
 
   build:
     name: Build / Package

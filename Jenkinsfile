@@ -65,6 +65,21 @@ pipeline {
             }
           }
         }
+
+        stage('Backend Negative Flow Tests') {
+          steps {
+            sh 'mkdir -p "$REPORT_DIR"'
+            dir('Back') {
+              sh 'npm ci'
+              sh 'npm test -- --coverage 2>&1 | tee ../reports/backend-negative-tests.log'
+            }
+          }
+          post {
+            always {
+              archiveArtifacts artifacts: 'reports/backend-negative-tests.log,Back/coverage/**', fingerprint: true, allowEmptyArchive: true
+            }
+          }
+        }
       }
     }
 
